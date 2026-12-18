@@ -1,0 +1,17 @@
+{
+  "name": "web2apk-studio",
+  "version": "1.0.0",
+  "description": "Web2APK Studio - Convert any website URL into a signed Android WebView APK",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "sharp": "^0.33.5",
+    "uuid": "^11.0.5"
+  }
+}
