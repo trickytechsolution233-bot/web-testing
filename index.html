@@ -1,0 +1,2978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web2APK Studio — Website to Signed Android APK Converter</title>
+  <meta name="description" content="Convert any HTTPS website URL into a production-ready, signed Android WebView APK with custom branding, splash screen, offline detection, and live Gradle builds." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg-base: #070510;
+  --bg-elevated: rgba(19, 14, 34, 0.78);
+  --bg-card: rgba(25, 19, 46, 0.65);
+  --bg-input: rgba(11, 8, 22, 0.85);
+  --border-subtle: rgba(168, 85, 247, 0.18);
+  --border-strong: rgba(168, 85, 247, 0.42);
+  --text-primary: #f5f3ff;
+  --text-secondary: #c4b5fd;
+  --text-muted: #8b7fb8;
+  --purple-500: #9333ea;
+  --purple-400: #a855f7;
+  --indigo-500: #6366f1;
+  --fuchsia-500: #d946ef;
+  --success: #10b981;
+  --error: #f43f5e;
+  --warning: #f59e0b;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --shadow-glow: 0 20px 60px -15px rgba(124, 58, 237, 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-primary);
+  background: radial-gradient(circle at top left, #1b0f38 0%, #090614 45%, #05030b 100%);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* Ambient purple background */
+.bg-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: 0.38;
+}
+
+.orb-1 {
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, #7c3aed, transparent 70%);
+  top: -140px;
+  left: -120px;
+}
+
+.orb-2 {
+  width: 580px;
+  height: 580px;
+  background: radial-gradient(circle, #a855f7, transparent 70%);
+  top: 22%;
+  right: -180px;
+  opacity: 0.25;
+}
+
+.orb-3 {
+  width: 440px;
+  height: 440px;
+  background: radial-gradient(circle, #4f46e5, transparent 70%);
+  bottom: -140px;
+  left: 30%;
+  opacity: 0.28;
+}
+
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(168, 85, 247, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.04) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(circle at center, black 35%, transparent 90%);
+}
+
+.container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #c084fc 0%, #a855f7 45%, #818cf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  background: rgba(8, 6, 17, 0.78);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 70px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(79, 70, 229, 0.25));
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  box-shadow: 0 0 24px rgba(147, 51, 234, 0.3);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-name {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand-tag {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-link {
+  padding: 8px 14px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--text-primary);
+  background: rgba(168, 85, 247, 0.14);
+}
+
+.env-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(24, 17, 44, 0.9);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.env-pill:hover {
+  border-color: var(--border-strong);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warning);
+}
+
+.status-dot.ready {
+  background: var(--success);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.7);
+}
+
+.status-dot.error {
+  background: var(--error);
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.7);
+}
+
+/* Main & Hero */
+.main-content {
+  padding-top: 34px;
+  padding-bottom: 64px;
+}
+
+.hero {
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto 36px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #e9d5ff;
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.22), rgba(79, 70, 229, 0.22));
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  margin-bottom: 16px;
+}
+
+.badge-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c084fc;
+  box-shadow: 0 0 0 0 rgba(192, 132, 252, 0.7);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(192, 132, 252, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(192, 132, 252, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(192, 132, 252, 0); }
+}
+
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.hero-subtitle {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 1.02rem;
+}
+
+/* Studio Layout */
+.studio-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(320px, 0.88fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--bg-elevated);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-glow);
+}
+
+.form-panel {
+  padding: 28px;
+}
+
+.form-section + .form-section {
+  margin-top: 28px;
+  padding-top: 26px;
+  border-top: 1px solid rgba(168, 85, 247, 0.14);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.section-step {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #f3e8ff;
+  background: linear-gradient(135deg, #7c3aed, #4f46e5);
+  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.35);
+  flex-shrink: 0;
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.section-header p {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+/* Form Controls */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.field:last-child {
+  margin-bottom: 0;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.field-row .field {
+  margin-bottom: 0;
+}
+
+label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #ede9fe;
+}
+
+.required {
+  color: #e879f9;
+}
+
+input[type="text"],
+input[type="url"],
+input[type="number"],
+select {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(168, 85, 247, 0.24);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.93rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input[type="text"]:focus,
+input[type="url"]:focus,
+input[type="number"]:focus,
+select:focus {
+  border-color: var(--purple-400);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+}
+
+input.invalid {
+  border-color: var(--error);
+}
+
+.input-with-action {
+  display: flex;
+  gap: 10px;
+}
+
+.input-icon-wrap {
+  position: relative;
+  flex: 1;
+}
+
+.input-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.input-icon-wrap input {
+  padding-left: 40px;
+}
+
+.field-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.77rem;
+  color: var(--text-muted);
+}
+
+.hint.error-text {
+  color: #fda4af;
+}
+
+.fetch-badge {
+  font-size: 0.75rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.18);
+  color: #e9d5ff;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+/* Logo Uploader */
+.logo-uploader {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed rgba(168, 85, 247, 0.35);
+  background: rgba(14, 10, 28, 0.7);
+  margin-bottom: 18px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.logo-uploader.dragover {
+  border-color: #c084fc;
+  background: rgba(124, 58, 237, 0.15);
+}
+
+.logo-preview-box {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #7c3aed, #4f46e5);
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 24px rgba(91, 33, 182, 0.45);
+}
+
+.logo-preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.logo-fallback {
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: white;
+  letter-spacing: -0.02em;
+}
+
+.logo-upload-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.logo-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.logo-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.color-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(168, 85, 247, 0.24);
+  background: var(--bg-input);
+}
+
+.color-input-wrap input[type="color"] {
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.color-input-wrap input[type="text"] {
+  height: 34px;
+  border: none;
+  background: transparent;
+  padding: 0 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.color-input-wrap input[type="text"]:focus {
+  box-shadow: none;
+}
+
+/* Toggles Grid */
+.toggles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.toggle-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid rgba(168, 85, 247, 0.16);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.toggle-card:hover {
+  border-color: rgba(168, 85, 247, 0.36);
+  background: rgba(34, 24, 62, 0.72);
+}
+
+.toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toggle-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.toggle-desc {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.toggle-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.switch {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(139, 127, 184, 0.28);
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f5f3ff;
+  transition: transform 0.2s ease;
+}
+
+.toggle-card input:checked + .switch {
+  background: linear-gradient(135deg, #9333ea, #6366f1);
+}
+
+.toggle-card input:checked + .switch::after {
+  transform: translateX(18px);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+}
+
+.btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.btn-sm {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 0.8rem;
+}
+
+.btn-lg {
+  width: 100%;
+  height: 50px;
+  font-size: 0.98rem;
+  border-radius: 12px;
+}
+
+.btn-primary {
+  color: white;
+  background: linear-gradient(135deg, #9333ea 0%, #6366f1 100%);
+  box-shadow: 0 12px 30px -8px rgba(147, 51, 234, 0.7);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 36px -8px rgba(168, 85, 247, 0.85);
+}
+
+.btn-secondary {
+  color: var(--text-primary);
+  background: rgba(168, 85, 247, 0.16);
+  border-color: rgba(168, 85, 247, 0.34);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(168, 85, 247, 0.26);
+}
+
+.btn-ghost {
+  color: var(--text-secondary);
+  background: transparent;
+  border-color: rgba(168, 85, 247, 0.2);
+}
+
+.btn-success {
+  color: white;
+  background: linear-gradient(135deg, #059669, #10b981);
+  box-shadow: 0 12px 28px -8px rgba(16, 185, 129, 0.6);
+}
+
+.btn-success:hover {
+  transform: translateY(-1px);
+}
+
+.form-submit-bar {
+  margin-top: 22px;
+}
+
+/* Alerts */
+.alert {
+  padding: 13px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.87rem;
+  margin-top: 16px;
+}
+
+.alert-error {
+  background: rgba(244, 63, 94, 0.13);
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  color: #fecdd3;
+}
+
+.alert-error strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.alert-error p {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Sidebar Panels */
+.studio-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.preview-panel,
+.progress-panel {
+  padding: 22px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.panel-head h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.preview-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(10, 7, 20, 0.8);
+  border: 1px solid var(--border-subtle);
+}
+
+.preview-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.preview-tab.active {
+  background: rgba(147, 51, 234, 0.35);
+  color: var(--text-primary);
+}
+
+/* Phone Mockup */
+.phone-frame {
+  position: relative;
+  width: 254px;
+  height: 410px;
+  margin: 0 auto;
+  padding: 10px;
+  border-radius: 34px;
+  background: linear-gradient(145deg, #271b48, #0f0a1e);
+  border: 2px solid rgba(192, 132, 252, 0.3);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+}
+
+.phone-notch {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 72px;
+  height: 14px;
+  border-radius: 999px;
+  background: #06040d;
+  z-index: 4;
+}
+
+.phone-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #0f0b1d;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-statusbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 14px 4px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 3;
+}
+
+.phone-statusbar.hidden-bar {
+  display: none;
+}
+
+.preview-view {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  position: relative;
+}
+
+.preview-view.active {
+  display: flex;
+}
+
+.phone-progress-bar {
+  height: 3px;
+  width: 68%;
+  background: linear-gradient(90deg, #a855f7, #6366f1);
+}
+
+.phone-app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(25, 17, 48, 0.95);
+  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.host-pill {
+  font-size: 0.64rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.2);
+  color: #ddd6fe;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-web-body {
+  flex: 1;
+  padding: 16px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #130d26, #0a0715);
+}
+
+.web-card-skeleton {
+  width: 100%;
+  padding: 16px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  text-align: center;
+}
+
+.web-icon-mini,
+.splash-logo,
+.app-squircle.custom {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #7c3aed, #4f46e5);
+  color: white;
+  font-weight: 800;
+  overflow: hidden;
+}
+
+.web-icon-mini {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 10px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+
+.web-icon-mini img,
+.splash-logo img,
+.app-squircle.custom img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.web-card-skeleton h4 {
+  margin: 0 0 4px;
+  font-size: 0.85rem;
+}
+
+.web-card-skeleton p {
+  margin: 0 0 12px;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.feature-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.feature-pill {
+  font-size: 0.62rem;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(147, 51, 234, 0.24);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  color: #ede9fe;
+}
+
+.phone-navbar {
+  display: flex;
+  justify-content: space-around;
+  padding: 8px;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.6);
+  background: rgba(6, 4, 13, 0.9);
+}
+
+.splash-canvas {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  background: #0f0a1e;
+}
+
+.splash-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  font-size: 1.3rem;
+  margin-bottom: 14px;
+  box-shadow: 0 12px 30px rgba(124, 58, 237, 0.45);
+}
+
+.splash-app-name {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.splash-tagline {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.splash-loader {
+  margin-top: 22px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(192, 132, 252, 0.25);
+  border-top-color: #c084fc;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.launcher-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-content: center;
+  gap: 24px;
+  padding: 24px;
+  background: radial-gradient(circle at top, #27174d, #0d081c);
+}
+
+.launcher-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.launcher-item.muted {
+  opacity: 0.45;
+}
+
+.app-squircle {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.spec-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(168, 85, 247, 0.15);
+}
+
+.spec-strip span {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.spec-strip strong {
+  display: block;
+  font-size: 0.8rem;
+  font-family: 'JetBrains Mono', monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Progress Panel */
+.build-state-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.build-state-badge.idle {
+  background: rgba(139, 127, 184, 0.18);
+  color: var(--text-secondary);
+}
+
+.build-state-badge.running {
+  background: rgba(168, 85, 247, 0.25);
+  color: #e9d5ff;
+}
+
+.build-state-badge.success {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+
+.build-state-badge.failed {
+  background: rgba(244, 63, 94, 0.2);
+  color: #fda4af;
+}
+
+.progress-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.progress-track {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(11, 8, 22, 0.9);
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9333ea, #c084fc, #6366f1);
+  transition: width 0.35s ease;
+}
+
+.progress-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  min-width: 38px;
+  text-align: right;
+}
+
+.pipeline-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pipeline-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: color 0.2s ease;
+}
+
+.step-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid rgba(139, 127, 184, 0.45);
+  flex-shrink: 0;
+}
+
+.pipeline-steps li.active {
+  color: #f5f3ff;
+  font-weight: 600;
+}
+
+.pipeline-steps li.active .step-dot {
+  border-color: #c084fc;
+  background: #a855f7;
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.9);
+}
+
+.pipeline-steps li.done {
+  color: #a7f3d0;
+}
+
+.pipeline-steps li.done .step-dot {
+  border-color: #10b981;
+  background: #10b981;
+}
+
+.pipeline-steps li.error {
+  color: #fda4af;
+}
+
+.pipeline-steps li.error .step-dot {
+  border-color: #f43f5e;
+  background: #f43f5e;
+}
+
+/* Download Card */
+.download-card {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(79, 70, 229, 0.16));
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.download-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.success-check {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--success);
+  color: white;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.download-card-head h4 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.download-card-head p {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.apk-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(8, 6, 17, 0.6);
+  margin-bottom: 14px;
+  font-size: 0.76rem;
+}
+
+.apk-details > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.apk-details span {
+  color: var(--text-muted);
+}
+
+.apk-details code {
+  font-family: 'JetBrains Mono', monospace;
+  color: #e9d5ff;
+  text-align: right;
+  word-break: break-all;
+}
+
+.manual-note {
+  margin: 8px 0 0;
+  font-size: 0.74rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* Logs Drawer */
+.logs-drawer {
+  margin-top: 16px;
+  border-top: 1px solid rgba(168, 85, 247, 0.14);
+  padding-top: 12px;
+}
+
+.logs-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.log-terminal {
+  margin: 10px 0 0;
+  padding: 12px;
+  max-height: 220px;
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: #06040d;
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: #d8b4fe;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* History Panel */
+.history-panel {
+  margin-top: 28px;
+  padding: 24px;
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.history-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.history-header p {
+  margin: 3px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.history-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.history-tab {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(12, 9, 24, 0.8);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.history-tab.active {
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.35), rgba(79, 70, 229, 0.35));
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.history-pane {
+  display: none;
+}
+
+.history-pane.active {
+  display: block;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.history-table th {
+  text-align: left;
+  padding: 11px 12px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  border-bottom: 1px solid rgba(168, 85, 247, 0.18);
+}
+
+.history-table td {
+  padding: 12px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+  vertical-align: middle;
+}
+
+.empty-cell {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 28px 12px !important;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 600;
+}
+
+.pill-success {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+
+.pill-failed {
+  background: rgba(244, 63, 94, 0.18);
+  color: #fda4af;
+}
+
+.pill-running {
+  background: rgba(168, 85, 247, 0.22);
+  color: #e9d5ff;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.77rem;
+}
+
+.footer {
+  border-top: 1px solid var(--border-subtle);
+  padding: 20px 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Responsive */
+@media (max-width: 1020px) {
+  .studio-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .container {
+    padding: 0 14px;
+  }
+
+  .topbar-inner {
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+
+  .nav-link {
+    display: none;
+  }
+
+  .form-panel,
+  .preview-panel,
+  .progress-panel,
+  .history-panel {
+    padding: 18px;
+  }
+
+  .field-row,
+  .toggles-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .input-with-action {
+    flex-direction: column;
+  }
+
+  .logo-uploader {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .logo-actions {
+    justify-content: center;
+  }
+}
+
+/* Server Connection Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(4, 2, 10, 0.78);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: #120d24;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.modal-head h3 {
+  margin: 0;
+  font-size: 1.12rem;
+}
+
+.modal-close {
+  border: none;
+  background: rgba(168, 85, 247, 0.14);
+  color: var(--text-primary);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.modal-note {
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+</style>
+</head>
+<body>
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#brandGrad)" />
+            <path d="M8.5 10.5C8.5 8.567 10.067 7 12 7C13.933 7 15.5 8.567 15.5 10.5V11H8.5V10.5Z" stroke="white" stroke-width="1.6"/>
+            <path d="M9.5 6.2L10.3 7.5M14.5 6.2L13.7 7.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+            <rect x="7.5" y="11" width="9" height="6.2" rx="2" fill="white" fill-opacity="0.92"/>
+            <path d="M10.5 14.1L12 15.5L13.5 14.1M12 12.6V15.3" stroke="#6D28D9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#A855F7"/>
+                <stop offset="1" stop-color="#4F46E5"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Web2APK <span class="gradient-text">Studio</span></span>
+          <span class="brand-tag">Android Build Pipeline</span>
+        </div>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Main navigation">
+        <a href="#builder-section" class="nav-link active">Builder</a>
+        <a href="#history-section" class="nav-link">Build History</a>
+        <button type="button" id="envStatusBtn" class="env-pill" title="Check server build toolchain status">
+          <span class="status-dot checking" id="envDot"></span>
+          <span id="envText">Checking Toolchain...</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Hero Intro -->
+    <section class="hero">
+      <div class="hero-badge">
+        <span class="badge-pulse"></span>
+        Real Gradle &amp; Android SDK Build Engine
+      </div>
+      <h1>Turn Any Website Into a <span class="gradient-text">Signed Android APK</span></h1>
+      <p class="hero-subtitle">
+        Configure your WebView app, customize splash screens, icons, and native controls, then compile a signed release APK on our secure build server.
+      </p>
+    </section>
+
+    <!-- Main Studio Grid -->
+    <section id="builder-section" class="studio-grid">
+      <!-- Left Column: Configuration Form -->
+      <div class="panel form-panel">
+        <form id="buildForm" novalidate>
+          <!-- Step 1: Website & App Identity -->
+          <div class="form-section">
+            <div class="section-header">
+              <span class="section-step">01</span>
+              <div>
+                <h2>Website &amp; App Identity</h2>
+                <p>Enter your target URL and Android application metadata</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="websiteUrl">Website URL <span class="required">*</span></label>
+              <div class="input-with-action">
+                <div class="input-icon-wrap">
+                  <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                  </svg>
+                  <input
+                    type="url"
+                    id="websiteUrl"
+                    name="websiteUrl"
+                    placeholder="https://example.com"
+                    autocomplete="url"
+                    required
+                  />
+                </div>
+                <button type="button" id="fetchMetaBtn" class="btn btn-secondary">
+                  <span class="btn-label">Fetch Info</span>
+                </button>
+              </div>
+              <div class="field-meta">
+                <span id="urlHint" class="hint">Supports HTTPS URLs (HTTP allowed only if explicitly enabled below)</span>
+                <span id="siteFetchStatus" class="fetch-badge hidden"></span>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="appName">App Name <span class="required">*</span></label>
+                <input
+                  type="text"
+                  id="appName"
+                  name="appName"
+                  placeholder="My Web App"
+                  maxlength="40"
+                  required
+                />
+                <span class="hint">Shown under the home screen icon</span>
+              </div>
+
+              <div class="field">
+                <label for="packageName">App Package Name <span class="required">*</span></label>
+                <input
+                  type="text"
+                  id="packageName"
+                  name="packageName"
+                  placeholder="com.example.webapp"
+                  spellcheck="false"
+                  required
+                />
+                <span id="packageHint" class="hint">Reverse-domain ID (e.g. com.company.app)</span>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="appVersion">App Version <span class="required">*</span></label>
+                <input
+                  type="text"
+                  id="appVersion"
+                  name="appVersion"
+                  value="1.0.0"
+                  placeholder="1.0.0"
+                  required
+                />
+                <span class="hint">Semantic versionName (e.g. 1.0.0)</span>
+              </div>
+
+              <div class="field">
+                <label for="versionCode">Version Code</label>
+                <input
+                  type="number"
+                  id="versionCode"
+                  name="versionCode"
+                  value="1"
+                  min="1"
+                  max="2100000000"
+                />
+                <span class="hint">Integer build number (default: 1)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: App Logo & Visual Theme -->
+          <div class="form-section">
+            <div class="section-header">
+              <span class="section-step">02</span>
+              <div>
+                <h2>App Logo &amp; Branding</h2>
+                <p>Upload a custom launcher icon or use the website's favicon</p>
+              </div>
+            </div>
+
+            <div class="logo-uploader" id="logoDropzone">
+              <input type="file" id="appLogo" name="appLogo" accept="image/png,image/jpeg,image/webp" hidden />
+              <div class="logo-preview-box" id="logoPreviewBox">
+                <img id="logoPreviewImg" alt="App icon preview" class="hidden" />
+                <div id="logoFallback" class="logo-fallback">W2A</div>
+              </div>
+              <div class="logo-upload-info">
+                <div class="logo-title" id="logoFileName">Upload App Logo (PNG, JPG, WebP)</div>
+                <p class="hint">Recommended: square 512×512px PNG. Drag &amp; drop or choose a file.</p>
+                <div class="logo-actions">
+                  <button type="button" id="chooseLogoBtn" class="btn btn-sm btn-secondary">Choose Image</button>
+                  <button type="button" id="clearLogoBtn" class="btn btn-sm btn-ghost hidden">Reset Icon</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-row color-row">
+              <div class="field">
+                <label for="themeColor">Primary Accent Color</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="themeColor" name="themeColor" value="#7C3AED" />
+                  <input type="text" id="themeColorHex" value="#7C3AED" maxlength="7" spellcheck="false" aria-label="Primary accent color hex" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="splashBgColor">Splash Background Color</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="splashBgColor" name="splashBgColor" value="#0F0A1E" />
+                  <input type="text" id="splashBgColorHex" value="#0F0A1E" maxlength="7" spellcheck="false" aria-label="Splash background color hex" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Advanced WebView Features -->
+          <div class="form-section">
+            <div class="section-header">
+              <span class="section-step">03</span>
+              <div>
+                <h2>Native &amp; WebView Features</h2>
+                <p>Customize behavior, navigation, splash screen, and security</p>
+              </div>
+            </div>
+
+            <div class="toggles-grid">
+              <label class="toggle-card">
+                <div class="toggle-copy">
+                  <span class="toggle-title">Custom Splash Screen</span>
+                  <span class="toggle-desc">Show branded launch screen while WebView warms up</span>
+                </div>
+                <input type="checkbox" id="splashScreen" name="splashScreen" checked />
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+
+              <label class="toggle-card">
+                <div class="toggle-copy">
+                  <span class="toggle-title">Full-Screen Mode</span>
+                  <span class="toggle-desc">Hide system status bar for immersive display</span>
+                </div>
+                <input type="checkbox" id="fullscreenMode" name="fullscreenMode" />
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+
+              <label class="toggle-card">
+                <div class="toggle-copy">
+                  <span class="toggle-title">Pull-to-Refresh</span>
+                  <span class="toggle-desc">Swipe down gesture reloads the current web page</span>
+                </div>
+                <input type="checkbox" id="pullToRefresh" name="pullToRefresh" checked />
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+
+              <label class="toggle-card">
+                <div class="toggle-copy">
+                  <span class="toggle-title">Back Button Navigation</span>
+                  <span class="toggle-desc">Navigate WebView history before exiting the app</span>
+                </div>
+                <input type="checkbox" id="backNavigation" name="backNavigation" checked />
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+
+              <label class="toggle-card">
+                <div class="toggle-copy">
+                  <span class="toggle-title">Loading Indicator</span>
+                  <span class="toggle-desc">Display top progress bar while pages load</span>
+                </div>
+                <input type="checkbox" id="loadingIndicator" name="loadingIndicator" checked />
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+
+              <label class="toggle-card">
+                <div class="toggle-copy">
+                  <span class="toggle-title">Offline Detection</span>
+                  <span class="toggle-desc">Show native offline view &amp; retry button without internet</span>
+                </div>
+                <input type="checkbox" id="offlineDetection" name="offlineDetection" checked />
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+
+              <label class="toggle-card">
+                <div class="toggle-copy">
+                  <span class="toggle-title">JavaScript Support</span>
+                  <span class="toggle-desc">Enable JS &amp; DOM storage for modern web apps</span>
+                </div>
+                <input type="checkbox" id="javascriptEnabled" name="javascriptEnabled" checked />
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+
+              <label class="toggle-card">
+                <div class="toggle-copy">
+                  <span class="toggle-title">Allow HTTP (Cleartext)</span>
+                  <span class="toggle-desc">Permits non-HTTPS websites when explicitly needed</span>
+                </div>
+                <input type="checkbox" id="allowCleartext" name="allowCleartext" />
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="field-row select-row">
+              <div class="field">
+                <label for="externalLinks">External Link Handling</label>
+                <select id="externalLinks" name="externalLinks">
+                  <option value="external_browser" selected>Open external domains in device browser</option>
+                  <option value="in_app">Keep all links inside WebView</option>
+                  <option value="block_external">Block navigation outside target host</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="orientation">Screen Orientation</label>
+                <select id="orientation" name="orientation">
+                  <option value="unspecified" selected>Auto (Sensor)</option>
+                  <option value="portrait">Portrait Locked</option>
+                  <option value="landscape">Landscape Locked</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field" id="splashTaglineWrap">
+              <label for="splashTagline">Splash Screen Subtitle (Optional)</label>
+              <input
+                type="text"
+                id="splashTagline"
+                name="splashTagline"
+                placeholder="Loading experience..."
+                maxlength="60"
+              />
+            </div>
+          </div>
+
+          <!-- Form Error Banner -->
+          <div id="formErrorBanner" class="alert alert-error hidden" role="alert"></div>
+
+          <!-- Submit Button -->
+          <div class="form-submit-bar">
+            <button type="submit" id="convertBtn" class="btn btn-primary btn-lg">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+              </svg>
+              <span>Convert Website to APK</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Column: Phone Preview + Build Progress + Download -->
+      <aside class="studio-sidebar">
+        <!-- Live Device Preview -->
+        <div class="panel preview-panel">
+          <div class="panel-head">
+            <h3>Live App Preview</h3>
+            <div class="preview-tabs" role="tablist">
+              <button type="button" class="preview-tab active" data-preview="webview">WebView</button>
+              <button type="button" class="preview-tab" data-preview="splash">Splash</button>
+              <button type="button" class="preview-tab" data-preview="launcher">Icon</button>
+            </div>
+          </div>
+
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-screen" id="phoneScreen">
+              <!-- Status Bar -->
+              <div class="phone-statusbar" id="phoneStatusBar">
+                <span>14:46</span>
+                <span class="status-icons">5G · 98%</span>
+              </div>
+
+              <!-- View 1: WebView -->
+              <div class="preview-view active" id="view-webview">
+                <div class="phone-progress-bar" id="previewProgressBar"></div>
+                <div class="phone-app-header" id="previewAppHeader">
+                  <span id="previewHeaderTitle">My Web App</span>
+                  <span id="previewHeaderHost" class="host-pill">example.com</span>
+                </div>
+                <div class="phone-web-body">
+                  <div class="web-card-skeleton">
+                    <div class="web-icon-mini" id="previewMiniIcon">W2A</div>
+                    <h4 id="previewSiteTitle">Ready to Package</h4>
+                    <p id="previewSiteUrl">https://example.com</p>
+                    <div class="feature-pills" id="previewFeaturePills"></div>
+                  </div>
+                </div>
+                <div class="phone-navbar" id="previewNavbar">
+                  <span>◁</span>
+                  <span>○</span>
+                  <span>▢</span>
+                </div>
+              </div>
+
+              <!-- View 2: Splash -->
+              <div class="preview-view" id="view-splash">
+                <div class="splash-canvas" id="previewSplashCanvas">
+                  <div class="splash-logo" id="previewSplashLogo">W2A</div>
+                  <div class="splash-app-name" id="previewSplashName">My Web App</div>
+                  <div class="splash-tagline" id="previewSplashTagline">Loading experience...</div>
+                  <div class="splash-loader"></div>
+                </div>
+              </div>
+
+              <!-- View 3: Launcher -->
+              <div class="preview-view" id="view-launcher">
+                <div class="launcher-grid">
+                  <div class="launcher-item muted"><div class="app-squircle"></div><span>Browser</span></div>
+                  <div class="launcher-item muted"><div class="app-squircle"></div><span>Camera</span></div>
+                  <div class="launcher-item active">
+                    <div class="app-squircle custom" id="previewLauncherIcon">W2A</div>
+                    <span id="previewLauncherLabel">My Web App</span>
+                  </div>
+                  <div class="launcher-item muted"><div class="app-squircle"></div><span>Settings</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec-strip">
+            <div><span>Package</span><strong id="specPackage">com.example.webapp</strong></div>
+            <div><span>Version</span><strong id="specVersion">1.0.0 (1)</strong></div>
+          </div>
+        </div>
+
+        <!-- Conversion Progress & Download Panel -->
+        <div class="panel progress-panel" id="buildStatusPanel">
+          <div class="panel-head">
+            <h3>Build Pipeline</h3>
+            <span class="build-state-badge idle" id="buildStateBadge">Idle</span>
+          </div>
+
+          <div class="progress-bar-wrap">
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <span class="progress-pct" id="progressPct">0%</span>
+          </div>
+
+          <ol class="pipeline-steps" id="pipelineSteps">
+            <li data-step="validate_url"><span class="step-dot"></span><span>1. Validate website URL</span></li>
+            <li data-step="fetch_metadata"><span class="step-dot"></span><span>2. Fetch website information</span></li>
+            <li data-step="generate_project"><span class="step-dot"></span><span>3. Generate Android project</span></li>
+            <li data-step="configure_webview"><span class="step-dot"></span><span>4. Create WebView &amp; features</span></li>
+            <li data-step="configure_identity"><span class="step-dot"></span><span>5. Configure name, package &amp; version</span></li>
+            <li data-step="prepare_icon"><span class="step-dot"></span><span>6. Process app icon &amp; splash</span></li>
+            <li data-step="configure_manifest"><span class="step-dot"></span><span>7. Configure permissions &amp; manifest</span></li>
+            <li data-step="gradle_build"><span class="step-dot"></span><span>8. Build &amp; sign release APK</span></li>
+            <li data-step="ready"><span class="step-dot"></span><span>9. Package ready for download</span></li>
+          </ol>
+
+          <!-- Build Error Alert -->
+          <div id="buildErrorBox" class="alert alert-error hidden" role="alert">
+            <strong>Build Failed</strong>
+            <p id="buildErrorMessage"></p>
+          </div>
+
+          <!-- Build Success & Manual Download Box -->
+          <div id="buildSuccessBox" class="download-card hidden">
+            <div class="download-card-head">
+              <div class="success-check">✓</div>
+              <div>
+                <h4>Signed Release APK Ready</h4>
+                <p id="apkMetaLine">app-release.apk · 0 MB</p>
+              </div>
+            </div>
+            <div class="apk-details">
+              <div><span>Package ID</span><code id="apkDetailPkg">-</code></div>
+              <div><span>Version</span><code id="apkDetailVer">-</code></div>
+              <div><span>SHA-256</span><code id="apkDetailHash" class="hash-code">-</code></div>
+            </div>
+            <a id="downloadApkBtn" href="#" class="btn btn-success btn-lg" download>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download Signed APK</span>
+            </a>
+            <p class="manual-note">Downloads only when you click the button above.</p>
+          </div>
+
+          <!-- Live Build Logs -->
+          <div class="logs-drawer">
+            <button type="button" id="toggleLogsBtn" class="logs-toggle">
+              <span>Build Console Output</span>
+              <span id="logsToggleLabel">Show</span>
+            </button>
+            <pre id="buildLogOutput" class="log-terminal hidden">Waiting to start a build...</pre>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- History Section -->
+    <section id="history-section" class="panel history-panel">
+      <div class="history-header">
+        <div>
+          <h2>Build &amp; Download History</h2>
+          <p>Server-tracked APK compilations and manual download records</p>
+        </div>
+        <div class="history-tabs" role="tablist">
+          <button type="button" class="history-tab active" data-history-tab="builds">APK Build History</button>
+          <button type="button" class="history-tab" data-history-tab="downloads">Download History</button>
+          <button type="button" id="refreshHistoryBtn" class="btn btn-sm btn-secondary">Refresh</button>
+        </div>
+      </div>
+
+      <div id="buildsHistoryPane" class="history-pane active">
+        <div class="table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>App</th>
+                <th>Package &amp; Version</th>
+                <th>Target URL</th>
+                <th>Status</th>
+                <th>Size / Duration</th>
+                <th>Built At</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="buildsTableBody">
+              <tr><td colspan="7" class="empty-cell">Loading build history...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="downloadsHistoryPane" class="history-pane">
+        <div class="table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>APK File</th>
+                <th>App Name</th>
+                <th>Package ID</th>
+                <th>Version</th>
+                <th>File Size</th>
+                <th>Downloaded At</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="downloadsTableBody">
+              <tr><td colspan="7" class="empty-cell">Loading download history...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Web2APK Studio · Secure Server-Side Android Build System</span>
+      <span>Signing keys never leave the server environment.</span>
+    </div>
+  </footer>
+
+  <!-- Backend Connection Modal -->
+  <div id="serverConfigModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="serverModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="serverModalTitle">Build Server Connection</h3>
+        <button type="button" id="closeServerModalBtn" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-note">
+        Static hosts like <strong>GitHub Pages</strong> only serve the HTML UI. To compile signed Android APKs, connect this page to your running <strong>Web2APK Studio</strong> Node.js + Android SDK backend (via your deployed HTTPS server URL or a local HTTPS tunnel like Cloudflare Tunnel).
+      </p>
+      <div class="field">
+        <label for="backendUrlInput">Backend Server URL</label>
+        <input type="url" id="backendUrlInput" placeholder="https://your-web2apk-backend.example.com" spellcheck="false" />
+        <span id="backendStatusHint" class="hint">Leave empty to use the same origin (when served directly by server.js).</span>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="resetBackendBtn" class="btn btn-sm btn-ghost">Use Same Origin</button>
+        <button type="button" id="saveBackendBtn" class="btn btn-sm btn-primary">Save &amp; Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(() => {
+  const STORAGE_KEY = 'web2apk_api_base';
+  function resolveInitialApiBase() {
+    try {
+      const paramApi = new URLSearchParams(window.location.search).get('api');
+      if (paramApi && /^https?:\/\//i.test(paramApi.trim())) {
+        const clean = paramApi.trim().replace(/\/+$/, '');
+        localStorage.setItem(STORAGE_KEY, clean);
+        return clean;
+      }
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved && /^https?:\/\//i.test(saved)) {
+        return saved.replace(/\/+$/, '');
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
+  }
+
+  let API_BASE = resolveInitialApiBase();
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    logoFile: null,
+    fetchedIconUrl: '',
+    packageTouched: false,
+    appNameTouched: false,
+    activeBuildId: null,
+    pollTimer: null,
+    logsVisible: false,
+  };
+
+  const PIPELINE_ORDER = [
+    'validate_url',
+    'fetch_metadata',
+    'generate_project',
+    'configure_webview',
+    'configure_identity',
+    'prepare_icon',
+    'configure_manifest',
+    'gradle_build',
+    'ready',
+  ];
+
+  // Elements
+  const form = $('buildForm');
+  const websiteUrlInput = $('websiteUrl');
+  const appNameInput = $('appName');
+  const packageNameInput = $('packageName');
+  const appVersionInput = $('appVersion');
+  const versionCodeInput = $('versionCode');
+  const themeColorInput = $('themeColor');
+  const themeColorHex = $('themeColorHex');
+  const splashBgColorInput = $('splashBgColor');
+  const splashBgColorHex = $('splashBgColorHex');
+  const splashTaglineInput = $('splashTagline');
+  const allowCleartextInput = $('allowCleartext');
+
+  const fetchMetaBtn = $('fetchMetaBtn');
+  const siteFetchStatus = $('siteFetchStatus');
+  const urlHint = $('urlHint');
+  const packageHint = $('packageHint');
+
+  const logoInput = $('appLogo');
+  const logoDropzone = $('logoDropzone');
+  const chooseLogoBtn = $('chooseLogoBtn');
+  const clearLogoBtn = $('clearLogoBtn');
+  const logoPreviewImg = $('logoPreviewImg');
+  const logoFallback = $('logoFallback');
+  const logoFileName = $('logoFileName');
+
+  const formErrorBanner = $('formErrorBanner');
+  const convertBtn = $('convertBtn');
+
+  // Preview elements
+  const phoneStatusBar = $('phoneStatusBar');
+  const previewProgressBar = $('previewProgressBar');
+  const previewAppHeader = $('previewAppHeader');
+  const previewHeaderTitle = $('previewHeaderTitle');
+  const previewHeaderHost = $('previewHeaderHost');
+  const previewMiniIcon = $('previewMiniIcon');
+  const previewSiteTitle = $('previewSiteTitle');
+  const previewSiteUrl = $('previewSiteUrl');
+  const previewFeaturePills = $('previewFeaturePills');
+  const previewSplashCanvas = $('previewSplashCanvas');
+  const previewSplashLogo = $('previewSplashLogo');
+  const previewSplashName = $('previewSplashName');
+  const previewSplashTagline = $('previewSplashTagline');
+  const previewLauncherIcon = $('previewLauncherIcon');
+  const previewLauncherLabel = $('previewLauncherLabel');
+  const specPackage = $('specPackage');
+  const specVersion = $('specVersion');
+
+  // Progress & Download elements
+  const buildStateBadge = $('buildStateBadge');
+  const progressFill = $('progressFill');
+  const progressPct = $('progressPct');
+  const pipelineSteps = $('pipelineSteps');
+  const buildErrorBox = $('buildErrorBox');
+  const buildErrorMessage = $('buildErrorMessage');
+  const buildSuccessBox = $('buildSuccessBox');
+  const apkMetaLine = $('apkMetaLine');
+  const apkDetailPkg = $('apkDetailPkg');
+  const apkDetailVer = $('apkDetailVer');
+  const apkDetailHash = $('apkDetailHash');
+  const downloadApkBtn = $('downloadApkBtn');
+  const toggleLogsBtn = $('toggleLogsBtn');
+  const logsToggleLabel = $('logsToggleLabel');
+  const buildLogOutput = $('buildLogOutput');
+
+  // Toolchain status
+  const envStatusBtn = $('envStatusBtn');
+  const envDot = $('envDot');
+  const envText = $('envText');
+
+  // History
+  const buildsTableBody = $('buildsTableBody');
+  const downloadsTableBody = $('downloadsTableBody');
+  const refreshHistoryBtn = $('refreshHistoryBtn');
+
+  // Helpers
+  function sanitizeUrlInput(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return '';
+    if (!/^https?:\/\//i.test(trimmed)) {
+      return 'https://' + trimmed;
+    }
+    return trimmed;
+  }
+
+  function isValidWebUrl(raw, allowCleartext) {
+    if (!raw) return { ok: false, reason: 'Website URL is required.' };
+    try {
+      const parsed = new URL(raw);
+      if (parsed.protocol === 'https:') {
+        return { ok: true, url: parsed };
+      }
+      if (parsed.protocol === 'http:') {
+        if (!allowCleartext) {
+          return {
+            ok: false,
+            reason: 'Only HTTPS URLs are enabled by default. Enable "Allow HTTP (Cleartext)" for HTTP sites.',
+          };
+        }
+        return { ok: true, url: parsed };
+      }
+      return { ok: false, reason: 'URL must start with https:// or http://' };
+    } catch {
+      return { ok: false, reason: 'Please enter a valid website URL (e.g. https://example.com).' };
+    }
+  }
+
+  function isValidPackageName(pkg) {
+    return /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg);
+  }
+
+  function suggestPackageFromUrl(urlObj, appName) {
+    const hostParts = urlObj.hostname
+      .replace(/^www\./i, '')
+      .toLowerCase()
+      .split('.')
+      .filter(Boolean)
+      .map((part) => part.replace(/[^a-z0-9_]/g, ''))
+      .filter(Boolean);
+
+    const reversed = hostParts.reverse().map((p) => (/^[0-9]/.test(p) ? 'app_' + p : p));
+    if (reversed.length >= 2) {
+      return reversed.slice(0, 3).join('.');
+    }
+    const slug = (appName || 'webapp')
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '') || 'webapp';
+    return `com.web2apk.${slug}`;
+  }
+
+  function getInitials(name) {
+    const words = (name || 'Web App').trim().split(/\s+/).filter(Boolean);
+    if (words.length >= 2) {
+      return (words[0][0] + words[1][0]).toUpperCase();
+    }
+    return (words[0] || 'W2A').slice(0, 3).toUpperCase();
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes && bytes !== 0) return '-';
+    if (bytes < 1024) return `${bytes} B`;
+    const kb = bytes / 1024;
+    if (kb < 1024) return `${kb.toFixed(1)} KB`;
+    return `${(kb / 1024).toFixed(2)} MB`;
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '-';
+    try {
+      return new Date(iso).toLocaleString();
+    } catch {
+      return iso;
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showFormError(msg) {
+    if (!msg) {
+      formErrorBanner.classList.add('hidden');
+      formErrorBanner.textContent = '';
+      return;
+    }
+    formErrorBanner.textContent = msg;
+    formErrorBanner.classList.remove('hidden');
+  }
+
+  // Live Preview Updates
+  function renderIconTargets(src, initials, accent) {
+    const targets = [previewMiniIcon, previewSplashLogo, previewLauncherIcon];
+    targets.forEach((el) => {
+      el.innerHTML = '';
+      if (src) {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = 'App Icon';
+        el.appendChild(img);
+      } else {
+        el.textContent = initials;
+        el.style.background = `linear-gradient(135deg, ${accent}, #4f46e5)`;
+      }
+    });
+
+    if (src) {
+      logoPreviewImg.src = src;
+      logoPreviewImg.classList.remove('hidden');
+      logoFallback.classList.add('hidden');
+    } else {
+      logoPreviewImg.classList.add('hidden');
+      logoFallback.classList.remove('hidden');
+      logoFallback.textContent = initials;
+    }
+  }
+
+  function updatePreview() {
+    const appName = appNameInput.value.trim() || 'My Web App';
+    const pkg = packageNameInput.value.trim() || 'com.example.webapp';
+    const version = appVersionInput.value.trim() || '1.0.0';
+    const vCode = versionCodeInput.value.trim() || '1';
+    const rawUrl = websiteUrlInput.value.trim() || 'https://example.com';
+    const accent = themeColorInput.value || '#7C3AED';
+    const splashBg = splashBgColorInput.value || '#0F0A1E';
+    const tagline = splashTaglineInput.value.trim() || 'Loading experience...';
+    const initials = getInitials(appName);
+
+    let host = 'example.com';
+    try {
+      host = new URL(sanitizeUrlInput(rawUrl)).hostname;
+    } catch {
+      host = rawUrl.replace(/^https?:\/\//i, '').split('/')[0] || 'example.com';
+    }
+
+    previewHeaderTitle.textContent = appName;
+    previewHeaderHost.textContent = host;
+    previewSiteTitle.textContent = appName;
+    previewSiteUrl.textContent = rawUrl;
+    previewSplashName.textContent = appName;
+    previewSplashTagline.textContent = tagline;
+    previewLauncherLabel.textContent = appName;
+    specPackage.textContent = pkg;
+    specVersion.textContent = `${version} (${vCode})`;
+
+    previewSplashCanvas.style.background = splashBg;
+    previewAppHeader.style.borderBottomColor = accent + '55';
+    previewProgressBar.style.background = `linear-gradient(90deg, ${accent}, #6366f1)`;
+
+    const isFullscreen = $('fullscreenMode').checked;
+    phoneStatusBar.classList.toggle('hidden-bar', isFullscreen);
+
+    const showProgress = $('loadingIndicator').checked;
+    previewProgressBar.style.opacity = showProgress ? '1' : '0';
+
+    const splashEnabled = $('splashScreen').checked;
+    $('splashTaglineWrap').style.opacity = splashEnabled ? '1' : '0.45';
+    splashTaglineInput.disabled = !splashEnabled;
+
+    // Feature pills
+    const activePills = [];
+    if ($('splashScreen').checked) activePills.push('Splash');
+    if ($('pullToRefresh').checked) activePills.push('Refresh');
+    if ($('backNavigation').checked) activePills.push('Back Nav');
+    if ($('offlineDetection').checked) activePills.push('Offline UI');
+    if ($('javascriptEnabled').checked) activePills.push('JS On');
+    if (isFullscreen) activePills.push('Fullscreen');
+
+    previewFeaturePills.innerHTML = activePills
+      .map((label) => `<span class="feature-pill">${escapeHtml(label)}</span>`)
+      .join('');
+
+    const iconSrc = state.logoDataUrl || state.fetchedIconUrl || '';
+    renderIconTargets(iconSrc, initials, accent);
+  }
+
+  // Logo Upload Handling
+  function handleLogoFile(file) {
+    if (!file) return;
+    const validTypes = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!validTypes.includes(file.type)) {
+      showFormError('Unsupported logo format. Please upload a PNG, JPG, or WebP image.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showFormError('Logo image must be 5 MB or smaller.');
+      return;
+    }
+    showFormError('');
+    state.logoFile = file;
+    logoFileName.textContent = `${file.name} (${formatBytes(file.size)})`;
+    clearLogoBtn.classList.remove('hidden');
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      state.logoDataUrl = e.target.result;
+      updatePreview();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  chooseLogoBtn.addEventListener('click', () => logoInput.click());
+  logoInput.addEventListener('change', (e) => {
+    if (e.target.files?.[0]) handleLogoFile(e.target.files[0]);
+  });
+
+  clearLogoBtn.addEventListener('click', () => {
+    state.logoFile = null;
+    state.logoDataUrl = '';
+    state.fetchedIconUrl = '';
+    logoInput.value = '';
+    logoFileName.textContent = 'Upload App Logo (PNG, JPG, WebP)';
+    clearLogoBtn.classList.add('hidden');
+    updatePreview();
+  });
+
+  ['dragenter', 'dragover'].forEach((evt) => {
+    logoDropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      logoDropzone.classList.add('dragover');
+    });
+  });
+
+  ['dragleave', 'drop'].forEach((evt) => {
+    logoDropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      logoDropzone.classList.remove('dragover');
+    });
+  });
+
+  logoDropzone.addEventListener('drop', (e) => {
+    const file = e.dataTransfer?.files?.[0];
+    if (file) handleLogoFile(file);
+  });
+
+  // Sync color inputs
+  function bindColorPair(picker, hex) {
+    picker.addEventListener('input', () => {
+      hex.value = picker.value.toUpperCase();
+      updatePreview();
+    });
+    hex.addEventListener('input', () => {
+      const val = hex.value.trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+        picker.value = val;
+        updatePreview();
+      }
+    });
+  }
+  bindColorPair(themeColorInput, themeColorHex);
+  bindColorPair(splashBgColorInput, splashBgColorHex);
+
+  // Input listeners
+  appNameInput.addEventListener('input', () => {
+    state.appNameTouched = appNameInput.value.trim().length > 0;
+    updatePreview();
+  });
+
+  packageNameInput.addEventListener('input', () => {
+    state.packageTouched = packageNameInput.value.trim().length > 0;
+    const pkg = packageNameInput.value.trim();
+    if (pkg && !isValidPackageName(pkg)) {
+      packageNameInput.classList.add('invalid');
+      packageHint.classList.add('error-text');
+      packageHint.textContent = 'Use lowercase letters, digits, underscores, and at least one dot (e.g. com.site.app)';
+    } else {
+      packageNameInput.classList.remove('invalid');
+      packageHint.classList.remove('error-text');
+      packageHint.textContent = 'Reverse-domain ID (e.g. com.company.app)';
+    }
+    updatePreview();
+  });
+
+  websiteUrlInput.addEventListener('input', () => {
+    const raw = websiteUrlInput.value.trim();
+    if (!raw) {
+      websiteUrlInput.classList.remove('invalid');
+      urlHint.classList.remove('error-text');
+      urlHint.textContent = 'Supports HTTPS URLs (HTTP allowed only if explicitly enabled below)';
+      updatePreview();
+      return;
+    }
+    const candidate = sanitizeUrlInput(raw);
+    const check = isValidWebUrl(candidate, allowCleartextInput.checked);
+    if (!check.ok) {
+      urlHint.classList.add('error-text');
+      urlHint.textContent = check.reason;
+    } else {
+      websiteUrlInput.classList.remove('invalid');
+      urlHint.classList.remove('error-text');
+      urlHint.textContent = 'Valid URL ready to package';
+      if (!state.packageTouched) {
+        packageNameInput.value = suggestPackageFromUrl(check.url, appNameInput.value);
+      }
+      if (!state.appNameTouched) {
+        const cleanHost = check.url.hostname.replace(/^www\./i, '').split('.')[0];
+        appNameInput.value = cleanHost.charAt(0).toUpperCase() + cleanHost.slice(1);
+      }
+    }
+    updatePreview();
+  });
+
+  allowCleartextInput.addEventListener('change', () => {
+    websiteUrlInput.dispatchEvent(new Event('input'));
+    updatePreview();
+  });
+
+  ['appVersion', 'versionCode', 'splashTagline', 'splashScreen', 'fullscreenMode',
+    'pullToRefresh', 'backNavigation', 'loadingIndicator', 'offlineDetection',
+    'javascriptEnabled', 'externalLinks', 'orientation'].forEach((id) => {
+    $(id).addEventListener('input', updatePreview);
+    $(id).addEventListener('change', updatePreview);
+  });
+
+  // Preview Tabs
+  document.querySelectorAll('.preview-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.preview-tab').forEach((t) => t.classList.remove('active'));
+      document.querySelectorAll('.preview-view').forEach((v) => v.classList.remove('active'));
+      tab.classList.add('active');
+      $(`view-${tab.dataset.preview}`).classList.add('active');
+    });
+  });
+
+  // History Tabs
+  document.querySelectorAll('.history-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.history-tab').forEach((t) => t.classList.remove('active'));
+      document.querySelectorAll('.history-pane').forEach((p) => p.classList.remove('active'));
+      tab.classList.add('active');
+      $(`${tab.dataset.historyTab}HistoryPane`).classList.add('active');
+    });
+  });
+
+  // Logs toggle
+  toggleLogsBtn.addEventListener('click', () => {
+    state.logsVisible = !state.logsVisible;
+    buildLogOutput.classList.toggle('hidden', !state.logsVisible);
+    logsToggleLabel.textContent = state.logsVisible ? 'Hide' : 'Show';
+  });
+
+  // Fetch Website Metadata
+  fetchMetaBtn.addEventListener('click', async () => {
+    const normalized = sanitizeUrlInput(websiteUrlInput.value);
+    websiteUrlInput.value = normalized;
+    const check = isValidWebUrl(normalized, allowCleartextInput.checked);
+    if (!check.ok) {
+      showFormError(check.reason);
+      websiteUrlInput.classList.add('invalid');
+      return;
+    }
+
+    showFormError('');
+    fetchMetaBtn.disabled = true;
+    fetchMetaBtn.querySelector('.btn-label').textContent = 'Fetching...';
+    siteFetchStatus.classList.add('hidden');
+
+    try {
+      const res = await fetch(API_BASE + '/api/inspect-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: normalized }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Could not inspect website.');
+      }
+
+      if (data.title && !state.appNameTouched) {
+        appNameInput.value = data.title.slice(0, 40);
+      }
+      if (!state.packageTouched) {
+        packageNameInput.value = suggestPackageFromUrl(new URL(data.finalUrl || normalized), appNameInput.value);
+      }
+      if (data.themeColor && /^#[0-9a-fA-F]{6}$/.test(data.themeColor)) {
+        themeColorInput.value = data.themeColor;
+        themeColorHex.value = data.themeColor.toUpperCase();
+      }
+      if (data.faviconDataUrl && !state.logoFile) {
+        state.fetchedIconUrl = data.faviconDataUrl;
+        logoFileName.textContent = 'Using fetched website icon';
+        clearLogoBtn.classList.remove('hidden');
+      }
+
+      siteFetchStatus.textContent = data.reachable
+        ? `Fetched (${data.statusCode})`
+        : 'URL unreachable, defaults applied';
+      siteFetchStatus.classList.remove('hidden');
+      updatePreview();
+    } catch (err) {
+      showFormError(err.message);
+    } finally {
+      fetchMetaBtn.disabled = false;
+      fetchMetaBtn.querySelector('.btn-label').textContent = 'Fetch Info';
+    }
+  });
+
+  // Pipeline UI Updater
+  function resetPipelineUI() {
+    buildStateBadge.className = 'build-state-badge running';
+    buildStateBadge.textContent = 'Building';
+    progressFill.style.width = '5%';
+    progressPct.textContent = '5%';
+    buildErrorBox.classList.add('hidden');
+    buildSuccessBox.classList.add('hidden');
+    buildLogOutput.textContent = 'Starting build job...\n';
+    pipelineSteps.querySelectorAll('li').forEach((li) => {
+      li.className = '';
+    });
+  }
+
+  function renderBuildStatus(job) {
+    const pct = Math.max(0, Math.min(100, job.progress || 0));
+    progressFill.style.width = `${pct}%`;
+    progressPct.textContent = `${pct}%`;
+
+    const currentIdx = PIPELINE_ORDER.indexOf(job.currentStep);
+    pipelineSteps.querySelectorAll('li').forEach((li) => {
+      const stepKey = li.dataset.step;
+      const idx = PIPELINE_ORDER.indexOf(stepKey);
+      li.className = '';
+      if (job.status === 'failed') {
+        if (idx < currentIdx) li.classList.add('done');
+        else if (idx === currentIdx) li.classList.add('error');
+      } else if (job.status === 'success') {
+        li.classList.add('done');
+      } else {
+        if (idx < currentIdx) li.classList.add('done');
+        else if (idx === currentIdx) li.classList.add('active');
+      }
+    });
+
+    if (Array.isArray(job.logs)) {
+      buildLogOutput.textContent = job.logs.join('\n');
+      buildLogOutput.scrollTop = buildLogOutput.scrollHeight;
+    }
+
+    if (job.status === 'running' || job.status === 'queued') {
+      buildStateBadge.className = 'build-state-badge running';
+      buildStateBadge.textContent = job.status === 'queued' ? 'Queued' : 'Building';
+    } else if (job.status === 'success' && job.apk) {
+      buildStateBadge.className = 'build-state-badge success';
+      buildStateBadge.textContent = 'Success';
+      buildErrorBox.classList.add('hidden');
+      buildSuccessBox.classList.remove('hidden');
+
+      apkMetaLine.textContent = `${job.apk.filename} · ${formatBytes(job.apk.size)} · ${(job.durationMs / 1000).toFixed(1)}s`;
+      apkDetailPkg.textContent = job.config.packageName;
+      apkDetailVer.textContent = `${job.config.appVersion} (${job.config.versionCode})`;
+      apkDetailHash.textContent = job.apk.sha256 ? job.apk.sha256.slice(0, 24) + '...' : '-';
+      downloadApkBtn.href = `${API_BASE}/api/builds/${encodeURIComponent(job.id)}/download`;
+      downloadApkBtn.setAttribute('download', job.apk.filename);
+    } else if (job.status === 'failed') {
+      buildStateBadge.className = 'build-state-badge failed';
+      buildStateBadge.textContent = 'Failed';
+      buildSuccessBox.classList.add('hidden');
+      buildErrorBox.classList.remove('hidden');
+      buildErrorMessage.textContent = job.error || 'APK compilation failed. Inspect build logs for details.';
+      // Auto-open logs on failure so error is immediately understandable
+      state.logsVisible = true;
+      buildLogOutput.classList.remove('hidden');
+      logsToggleLabel.textContent = 'Hide';
+    }
+  }
+
+  async function pollBuild(buildId) {
+    if (state.pollTimer) clearTimeout(state.pollTimer);
+    try {
+      const res = await fetch(`${API_BASE}/api/builds/${encodeURIComponent(buildId)}`);
+      if (!res.ok) throw new Error('Failed to fetch build status.');
+      const job = await res.json();
+      renderBuildStatus(job);
+
+      if (job.status === 'running' || job.status === 'queued') {
+        state.pollTimer = setTimeout(() => pollBuild(buildId), 1100);
+      } else {
+        convertBtn.disabled = false;
+        convertBtn.querySelector('span').textContent = 'Convert Website to APK';
+        loadHistory();
+      }
+    } catch (err) {
+      buildErrorBox.classList.remove('hidden');
+      buildErrorMessage.textContent = err.message;
+      convertBtn.disabled = false;
+      convertBtn.querySelector('span').textContent = 'Convert Website to APK';
+    }
+  }
+
+  // Submit Conversion Form
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showFormError('');
+
+    const normalizedUrl = sanitizeUrlInput(websiteUrlInput.value);
+    websiteUrlInput.value = normalizedUrl;
+    const allowCleartext = allowCleartextInput.checked;
+
+    const urlValidation = isValidWebUrl(normalizedUrl, allowCleartext);
+    if (!urlValidation.ok) {
+      showFormError(urlValidation.reason);
+      websiteUrlInput.classList.add('invalid');
+      return;
+    }
+
+    const appName = appNameInput.value.trim();
+    if (!appName || appName.length < 2) {
+      showFormError('App Name must be at least 2 characters.');
+      appNameInput.focus();
+      return;
+    }
+
+    const packageName = packageNameInput.value.trim();
+    if (!isValidPackageName(packageName)) {
+      showFormError('Invalid App Package Name. Use reverse-domain format like com.example.myapp.');
+      packageNameInput.classList.add('invalid');
+      packageNameInput.focus();
+      return;
+    }
+
+    const appVersion = appVersionInput.value.trim();
+    if (!/^[0-9]+\.[0-9]+(\.[0-9]+)?(-[a-zA-Z0-9.]+)?$/.test(appVersion)) {
+      showFormError('Invalid App Version. Use semantic format like 1.0.0');
+      appVersionInput.focus();
+      return;
+    }
+
+    const fd = new FormData();
+    fd.append('websiteUrl', normalizedUrl);
+    fd.append('appName', appName);
+    fd.append('packageName', packageName);
+    fd.append('appVersion', appVersion);
+    fd.append('versionCode', versionCodeInput.value || '1');
+    fd.append('themeColor', themeColorInput.value);
+    fd.append('splashBgColor', splashBgColorInput.value);
+    fd.append('splashTagline', splashTaglineInput.value.trim());
+    fd.append('splashScreen', String($('splashScreen').checked));
+    fd.append('fullscreenMode', String($('fullscreenMode').checked));
+    fd.append('pullToRefresh', String($('pullToRefresh').checked));
+    fd.append('backNavigation', String($('backNavigation').checked));
+    fd.append('loadingIndicator', String($('loadingIndicator').checked));
+    fd.append('offlineDetection', String($('offlineDetection').checked));
+    fd.append('javascriptEnabled', String($('javascriptEnabled').checked));
+    fd.append('allowCleartext', String(allowCleartext));
+    fd.append('externalLinks', $('externalLinks').value);
+    fd.append('orientation', $('orientation').value);
+
+    if (state.logoFile) {
+      fd.append('appLogo', state.logoFile);
+    } else if (state.fetchedIconUrl) {
+      fd.append('fetchedIconDataUrl', state.fetchedIconUrl);
+    }
+
+    convertBtn.disabled = true;
+    convertBtn.querySelector('span').textContent = 'Building APK...';
+    resetPipelineUI();
+
+    try {
+      const res = await fetch(API_BASE + '/api/builds', {
+        method: 'POST',
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Could not start APK build.');
+      }
+      state.activeBuildId = data.id;
+      pollBuild(data.id);
+    } catch (err) {
+      buildStateBadge.className = 'build-state-badge failed';
+      buildStateBadge.textContent = 'Failed';
+      buildErrorBox.classList.remove('hidden');
+      buildErrorMessage.textContent = err.message;
+      convertBtn.disabled = false;
+      convertBtn.querySelector('span').textContent = 'Convert Website to APK';
+    }
+  });
+
+  // Track manual download click to refresh download history
+  downloadApkBtn.addEventListener('click', () => {
+    setTimeout(loadHistory, 900);
+  });
+
+  // Health / Toolchain Status & Server Connection Modal
+  const serverConfigModal = $('serverConfigModal');
+  const closeServerModalBtn = $('closeServerModalBtn');
+  const backendUrlInput = $('backendUrlInput');
+  const backendStatusHint = $('backendStatusHint');
+  const saveBackendBtn = $('saveBackendBtn');
+  const resetBackendBtn = $('resetBackendBtn');
+
+  function openServerModal() {
+    backendUrlInput.value = API_BASE;
+    serverConfigModal.classList.remove('hidden');
+  }
+
+  function closeServerModal() {
+    serverConfigModal.classList.add('hidden');
+  }
+
+  async function checkHealth() {
+    try {
+      const res = await fetch(API_BASE + '/api/health');
+      const data = await res.json();
+      if (data.toolchainReady) {
+        envDot.className = 'status-dot ready';
+        envText.textContent = `SDK Ready · API ${data.androidCompileSdk || 34}`;
+      } else {
+        envDot.className = 'status-dot error';
+        envText.textContent = 'Toolchain Incomplete';
+      }
+      envStatusBtn.title = data.summary || 'Server build environment status (click to configure)';
+      backendStatusHint.textContent = `Connected: ${data.summary || 'Backend online'}`;
+      backendStatusHint.classList.remove('error-text');
+    } catch {
+      envDot.className = 'status-dot error';
+      envText.textContent = 'Server Offline';
+      envStatusBtn.title = 'Backend offline — click to configure server URL';
+      backendStatusHint.textContent = API_BASE
+        ? `Could not reach ${API_BASE}. Make sure the backend is running and allows HTTPS/CORS.`
+        : 'Static host detected (e.g. GitHub Pages). Enter your deployed Node.js + Android SDK backend URL above.';
+      backendStatusHint.classList.add('error-text');
+    }
+  }
+
+  envStatusBtn.addEventListener('click', () => {
+    checkHealth();
+    openServerModal();
+  });
+  closeServerModalBtn.addEventListener('click', closeServerModal);
+  serverConfigModal.addEventListener('click', (e) => {
+    if (e.target === serverConfigModal) closeServerModal();
+  });
+
+  saveBackendBtn.addEventListener('click', async () => {
+    const raw = backendUrlInput.value.trim().replace(/\/+$/, '');
+    if (raw && !/^https?:\/\/.+/i.test(raw)) {
+      backendStatusHint.textContent = 'Enter a valid http:// or https:// backend URL.';
+      backendStatusHint.classList.add('error-text');
+      return;
+    }
+    API_BASE = raw;
+    try {
+      if (raw) localStorage.setItem('web2apk_api_base', raw);
+      else localStorage.removeItem('web2apk_api_base');
+    } catch {}
+    await checkHealth();
+    await loadHistory();
+    if (envDot.classList.contains('ready')) {
+      closeServerModal();
+    }
+  });
+
+  resetBackendBtn.addEventListener('click', async () => {
+    API_BASE = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
+    backendUrlInput.value = API_BASE;
+    try {
+      localStorage.removeItem('web2apk_api_base');
+    } catch {}
+    await checkHealth();
+    await loadHistory();
+  });
+
+  // History Loading
+  async function loadHistory() {
+    try {
+      const [buildsRes, downloadsRes] = await Promise.all([
+        fetch(API_BASE + '/api/history/builds'),
+        fetch(API_BASE + '/api/history/downloads'),
+      ]);
+
+      if (buildsRes.ok) {
+        const builds = await buildsRes.json();
+        if (!builds.length) {
+          buildsTableBody.innerHTML = '<tr><td colspan="7" class="empty-cell">No APK builds yet. Convert your first website above!</td></tr>';
+        } else {
+          buildsTableBody.innerHTML = builds
+            .map((b) => {
+              const pillClass =
+                b.status === 'success' ? 'pill-success' : b.status === 'failed' ? 'pill-failed' : 'pill-running';
+              const actionHtml =
+                b.status === 'success' && b.apkAvailable
+                  ? `<a class="btn btn-sm btn-secondary" href="${API_BASE}/api/builds/${encodeURIComponent(b.id)}/download" download="${escapeHtml(b.apkFilename || 'app.apk')}">Download</a>`
+                  : b.error
+                  ? `<span class="hint" title="${escapeHtml(b.error)}">${escapeHtml(b.error.slice(0, 42))}${b.error.length > 42 ? '...' : ''}</span>`
+                  : '-';
+              return `
+                <tr>
+                  <td><strong>${escapeHtml(b.appName)}</strong></td>
+                  <td class="mono">${escapeHtml(b.packageName)}<br><span class="hint">v${escapeHtml(b.appVersion)} (${escapeHtml(b.versionCode)})</span></td>
+                  <td><span class="mono">${escapeHtml(b.websiteUrl)}</span></td>
+                  <td><span class="pill ${pillClass}">${escapeHtml(b.status)}</span></td>
+                  <td class="mono">${b.apkSize ? formatBytes(b.apkSize) : '-'}<br><span class="hint">${b.durationMs ? (b.durationMs / 1000).toFixed(1) + 's' : '-'}</span></td>
+                  <td>${escapeHtml(formatDate(b.createdAt))}</td>
+                  <td>${actionHtml}</td>
+                </tr>
+              `;
+            })
+            .join('');
+        }
+      }
+
+      if (downloadsRes.ok) {
+        const downloads = await downloadsRes.json();
+        if (!downloads.length) {
+          downloadsTableBody.innerHTML = '<tr><td colspan="7" class="empty-cell">No downloads recorded yet.</td></tr>';
+        } else {
+          downloadsTableBody.innerHTML = downloads
+            .map(
+              (d) => `
+              <tr>
+                <td class="mono">${escapeHtml(d.filename)}</td>
+                <td><strong>${escapeHtml(d.appName)}</strong></td>
+                <td class="mono">${escapeHtml(d.packageName)}</td>
+                <td class="mono">${escapeHtml(d.appVersion)}</td>
+                <td class="mono">${formatBytes(d.size)}</td>
+                <td>${escapeHtml(formatDate(d.downloadedAt))}</td>
+                <td>${
+                  d.apkAvailable
+                    ? `<a class="btn btn-sm btn-secondary" href="${API_BASE}/api/builds/${encodeURIComponent(d.buildId)}/download" download="${escapeHtml(d.filename)}">Download Again</a>`
+                    : '<span class="hint">Expired</span>'
+                }</td>
+              </tr>
+            `
+            )
+            .join('');
+        }
+      }
+    } catch {
+      buildsTableBody.innerHTML = '<tr><td colspan="7" class="empty-cell">Could not load history (server unreachable).</td></tr>';
+    }
+  }
+
+  refreshHistoryBtn.addEventListener('click', loadHistory);
+
+  // Init
+  updatePreview();
+  checkHealth();
+  loadHistory();
+})();
+
+</script>
+</body>
+</html>
